@@ -1,6 +1,97 @@
 (function () {
   const style = document.createElement('style');
   style.textContent = `
+    /* 1. Branded Welcome Splash Screen */
+    #psoWelcomeSplash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #0c192c 0%, #03050a 70%);
+      z-index: 12000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Telugu', system-ui, sans-serif;
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #psoWelcomeSplash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .ws-logo-ring {
+      width: 92px; height: 92px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #38bdf8, #1e40af, #f59e0b, #38bdf8);
+      padding: 3px;
+      display: grid; place-items: center;
+      box-shadow: 0 0 45px rgba(56, 189, 248, 0.45);
+      margin-bottom: 22px;
+      animation: wsPulse 2s ease-in-out infinite;
+    }
+    @keyframes wsPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .ws-logo-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #090d16;
+      display: grid; place-items: center;
+      overflow: hidden;
+      font-weight: 900; font-size: 20px; color: #f8fafc; letter-spacing: 1px;
+    }
+    .ws-logo-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .ws-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      letter-spacing: 3.5px;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .ws-title {
+      font-size: clamp(1.9rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .ws-sub {
+      font-size: 0.96rem;
+      color: #94a3b8;
+      max-width: 500px;
+      margin-bottom: 28px;
+    }
+    .ws-bar {
+      width: 220px; height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px; overflow: hidden;
+    }
+    .ws-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #f59e0b);
+      animation: wsLoad 2.1s ease forwards;
+    }
+    @keyframes wsLoad { to { width: 100%; } }
+    .ws-skip {
+      margin-top: 20px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #cbd5e1;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* 2. Full-Screen 3D Spiral Overlay */
     #pso3dOverlay {
       position: fixed;
       inset: 0;
@@ -16,6 +107,13 @@
     #pso3dOverlay.open { display: block; animation: p3dFade 0.35s ease; }
     @keyframes p3dFade { from { opacity: 0; } to { opacity: 1; } }
 
+    #p3dParticles {
+      position: fixed; inset: 0;
+      width: 100vw; height: 100vh;
+      pointer-events: none; z-index: 1;
+      opacity: 0.55;
+    }
+
     .p3d-progress-track {
       position: fixed; top: 0; left: 0; width: 100%; height: 2px;
       background: rgba(255,255,255,0.06); z-index: 30;
@@ -28,13 +126,14 @@
 
     #p3dGlow {
       position: fixed; top: 50%; left: 50%;
-      width: 600px; height: 600px;
+      width: 620px; height: 620px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
       background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 68%);
-      filter: blur(65px);
+      filter: blur(70px);
       pointer-events: none;
       transition: background 0.7s ease;
+      z-index: 0;
     }
 
     #pso3dOverlay::before {
@@ -46,6 +145,7 @@
       mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
       -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
       pointer-events: none;
+      z-index: 1;
     }
 
     .p3d-top {
@@ -76,12 +176,14 @@
     .p3d-brand-text strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: 0.6px; }
     .p3d-brand-text small { display: block; font-size: 9.5px; color: #94a3b8; letter-spacing: 1.4px; font-weight: 600; }
 
-    .p3d-counter {
-      font-size: 12px; font-weight: 700; letter-spacing: 2.5px; color: #cbd5e1;
-      padding: 6px 14px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03);
+    .p3d-welcome-pill {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.8px; color: #cbd5e1;
+      padding: 6px 16px; border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      background: rgba(56, 189, 248, 0.06);
     }
+    .p3d-welcome-pill b { color: #38bdf8; }
 
     .p3d-top-actions { display: flex; gap: 8px; }
     .p3d-menu-btn, .p3d-close {
@@ -136,13 +238,14 @@
       border-radius: 22px; padding: 24px;
       display: flex; flex-direction: column; justify-content: space-between;
       color: #f8fafc; text-decoration: none;
-      background: rgba(13, 19, 33, 0.85);
+      background: rgba(13, 19, 33, 0.86);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
       overflow: hidden;
       transition: border-color 0.35s ease;
+      cursor: pointer;
     }
     .p3d-card::before {
       content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
@@ -191,16 +294,40 @@
     .p3d-founder strong { font-size: 12.5px; color: #f8fafc; }
     .p3d-credit { font-size: 10px; color: #64748b; letter-spacing: 1px; font-weight: 600; }
 
-    @media (max-width: 600px) {
-      .p3d-dots, .p3d-credit, .p3d-counter { display: none; }
+    @media (max-width: 720px) {
+      .p3d-dots, .p3d-credit, .p3d-welcome-pill { display: none; }
       .p3d-carousel { width: 285px; height: 210px; }
     }
   `;
   document.head.appendChild(style);
 
+  // Determine if we are on the home page
+  const path = window.location.pathname;
+  const isHome = !window.location.hash && (path.endsWith('index.html') || path.endsWith('/') || path.endsWith('/PSO-ORG'));
+
+  let splash = null;
+  if (isHome) {
+    splash = document.createElement('div');
+    splash.id = 'psoWelcomeSplash';
+    splash.innerHTML = `
+      <div class="ws-logo-ring">
+        <div class="ws-logo-inner" id="wsLogoInner">
+          <img src="pso.png" alt="PSO" onerror="this.remove(); document.getElementById('wsLogoInner').textContent='PSO';">
+        </div>
+      </div>
+      <div class="ws-kicker">PUBLIC SERVICE ORGANIZATION</div>
+      <h1 class="ws-title">Welcome to PSO Career Hub</h1>
+      <p class="ws-sub">A-to-Z Career Roadmaps • Entrance Exams • Scholarships • Free Study Materials</p>
+      <div class="ws-bar"><div class="ws-bar-fill"></div></div>
+      <button class="ws-skip" id="wsSkipBtn">Skip Intro →</button>
+    `;
+    document.body.appendChild(splash);
+  }
+
   const overlay = document.createElement('div');
   overlay.id = 'pso3dOverlay';
   overlay.innerHTML = `
+    <canvas id="p3dParticles"></canvas>
     <div class="p3d-progress-track"><div id="p3dProgressFill"></div></div>
     <div id="p3dGlow"></div>
     <div class="p3d-watermark">PSO</div>
@@ -217,7 +344,7 @@
           <small>PUBLIC SERVICE ORGANIZATION</small>
         </div>
       </div>
-      <div class="p3d-counter" id="p3dCounter">01 / 08</div>
+      <div class="p3d-welcome-pill">WELCOME TO <b>PSO CAREER HUB</b> &nbsp;|&nbsp; <span id="p3dCounter">01 / 08</span></div>
       <div class="p3d-top-actions">
         <button class="p3d-menu-btn" id="p3dFullSiteBtn">Full Site ↗</button>
         <button class="p3d-close" id="p3dCloseBtn">✕</button>
@@ -252,6 +379,33 @@
   `;
   document.body.appendChild(overlay);
 
+  // Floating Particles
+  const pCanvas = document.getElementById('p3dParticles');
+  const pCtx = pCanvas.getContext('2d');
+  let particles = [];
+  function resizeParticles() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+  resizeParticles();
+  window.addEventListener('resize', resizeParticles);
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * pCanvas.width,
+      y: Math.random() * pCanvas.height,
+      r: Math.random() * 1.6 + 0.4,
+      dx: (Math.random() - 0.5) * 0.35,
+      dy: (Math.random() - 0.5) * 0.35
+    });
+  }
+  function drawParticles() {
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+    pCtx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+    particles.forEach((p) => {
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > pCanvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > pCanvas.height) p.dy *= -1;
+      pCtx.beginPath(); pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); pCtx.fill();
+    });
+  }
+
   const items = [
     { badge: "MASTER MAP", title: "A-to-Z Career Roadmap", desc: "10th ➔ Inter / Diploma ➔ UG ➔ PG & Govt Jobs పూర్తి రూట్ మ్యాప్.", accent: "#38bdf8", glow: "rgba(56,189,248,0.2)", link: "roadmap.html" },
     { badge: "ENCYCLOPEDIA", title: "Detailed Course Guide", desc: "MPC, BiPC, CEC, MEC, HEC, Polytechnic, ITI, B.Tech & Degree.", accent: "#10b981", glow: "rgba(16,185,129,0.2)", link: "guidance.html" },
@@ -270,7 +424,7 @@
   const progressFill = document.getElementById('p3dProgressFill');
   const dotsWrap = document.getElementById('p3dDots');
 
-  let progress = 0, target = 0, isPaused = false, isDragging = false, startY = 0, animId = null, lastIdx = -1;
+  let progress = 0, target = 0, isPaused = false, isDragging = false, moved = false, startY = 0, animId = null, lastIdx = -1;
   const dots = [];
 
   const cards = items.map((item, i) => {
@@ -289,18 +443,14 @@
       </div>
       <span class="p3d-open">Explore Module <span>↗</span></span>
     `;
+
+    // Click anywhere on ANY card to open directly (ignores drags)
     el.addEventListener('click', (e) => {
-      const total = items.length;
-      const activeIdx = ((Math.round(progress) % total) + total) % total;
-      if (i !== activeIdx) {
+      if (moved) {
         e.preventDefault();
-        let diff = i - activeIdx;
-        if (diff > total / 2) diff -= total;
-        if (diff < -total / 2) diff += total;
-        target = Math.round(progress) + diff;
-      } else {
-        close3D();
+        return;
       }
+      close3D();
     });
     carousel.appendChild(el);
 
@@ -320,6 +470,7 @@
   });
 
   function updateSpiral() {
+    drawParticles();
     if (!isPaused && !isDragging) target += 0.0028;
     progress += (target - progress) * 0.085;
     const total = cards.length;
@@ -359,20 +510,27 @@
   function open3D() { overlay.classList.add('open'); if (!animId) updateSpiral(); }
   function close3D() { overlay.classList.remove('open'); if (animId) { cancelAnimationFrame(animId); animId = null; } }
 
-  // Direct Auto-Open on Home Page Load (No Launch Button Needed)
-  const path = window.location.pathname;
-  const isHome = !window.location.hash && (path.endsWith('index.html') || path.endsWith('/') || path.endsWith('/PSO-ORG'));
-  if (isHome) {
-    open3D();
+  // Splash Screen Transition -> 3D Spiral
+  if (splash) {
+    const finishSplash = () => {
+      splash.classList.add('hide');
+      open3D();
+    };
+    const splashTimer = setTimeout(finishSplash, 2200);
+    document.getElementById('wsSkipBtn').addEventListener('click', () => {
+      clearTimeout(splashTimer);
+      finishSplash();
+    });
   }
 
   document.getElementById('p3dCloseBtn').addEventListener('click', close3D);
   document.getElementById('p3dFullSiteBtn').addEventListener('click', close3D);
 
   overlay.addEventListener('wheel', (e) => { target += e.deltaY * 0.0025; });
-  stage.addEventListener('pointerdown', (e) => { isDragging = true; startY = e.clientY; });
+  stage.addEventListener('pointerdown', (e) => { isDragging = true; moved = false; startY = e.clientY; });
   window.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
+    if (Math.abs(startY - e.clientY) > 6) moved = true;
     target += (startY - e.clientY) * 0.006;
     startY = e.clientY;
   });
