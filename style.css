@@ -994,3 +994,32 @@ body.dark-mode .nav {
         box-shadow: 0 4px 12px rgba(14, 165, 233, 0.45);
     }
 }
+/* ========================================================= */
+/* MODERN HYBRID 2D GLASSMORPHISM + 3D DEPTH UPGRADE         */
+/* ========================================================= */
+
+.card {
+    background: rgba(255, 255, 255, 0.84) !important;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 10px 30px rgba(0, 34, 68, 0.08) !important;
+}
+
+body.dark-mode .card {
+    background: rgba(30, 41, 59, 0.78) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+.portal-tile,
+.deep-detail-box,
+.founder-card {
+    transition: transform 0.2s ease-out, box-shadow 0.25s ease, border-color 0.25s ease !important;
+    transform-style: preserve-3d;
+}
+
+.portal-tile:hover {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 16px 32px rgba(37, 99, 235, 0.18) !important;
+}
