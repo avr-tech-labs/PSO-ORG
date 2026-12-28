@@ -597,9 +597,9 @@
 
     const keys = item.keys || [item.link.replace('#', '').toLowerCase()];
 
-    // 1. Direct section scroll attempt
+    // 1. Direct section scroll attempt (only if section is currently visible)
     const targetEl = document.querySelector(item.link);
-    if (targetEl) {
+    if (targetEl && targetEl.offsetParent !== null) {
       setTimeout(() => {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
