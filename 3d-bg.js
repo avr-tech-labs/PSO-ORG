@@ -597,7 +597,7 @@
 
     const keys = item.keys || [item.link.replace('#', '').toLowerCase()];
 
-    // 1. Direct section scroll attempt (only if section is currently visible)
+    // 1. Direct section scroll attempt (visible ayithe matrame)
     const targetEl = document.querySelector(item.link);
     if (targetEl && targetEl.offsetParent !== null) {
       setTimeout(() => {
@@ -606,20 +606,21 @@
       return;
     }
 
-    // 2. Tab-based / SPA auto button matcher
+    // 2. Strict Tab-based / SPA auto button matcher (3D buttons & reload links ni skip chesthundi)
     const navCandidates = Array.from(document.querySelectorAll('a, button, [role="tab"], .nav-item, .tab-btn'));
-    const matchedBtn = navCandidates.find((el) => {
-      if (el.closest('#pso3dOverlay') || el.closest('#psoWelcomeSplash') || el === float3dBtn) return false;
-      const text = (el.textContent || '').toLowerCase();
-      const href = (el.getAttribute('href') || '').toLowerCase();
-      const dataTarget = (el.getAttribute('data-tab') || el.getAttribute('data-target') || el.getAttribute('data-section') || '').toLowerCase();
-      const onClickAttr = (el.getAttribute('onclick') || '').toLowerCase();
-      return keys.some((k) => href.includes(k) || dataTarget.includes(k) || onClickAttr.includes(k) || text.includes(k));
+    const matchedBtn = navCandidates.find((btn) => {
+      if (btn.closest('#pso3dOverlay') || btn.closest('#psoWelcomeSplash') || btn === float3dBtn) return false;
+      const text = (btn.textContent || '').trim().toLowerCase();
+      if (text === '3d' || text.includes('3d')) return false;
+      const href = (btn.getAttribute('href') || '').toLowerCase();
+      const dataTarget = (btn.getAttribute('data-tab') || btn.getAttribute('data-target') || btn.getAttribute('data-section') || '').toLowerCase();
+      const onClickAttr = (btn.getAttribute('onclick') || '').toLowerCase();
+      return keys.some((k) => href === `#${k}` || dataTarget.includes(k) || onClickAttr.includes(k) || text.includes(k));
     });
 
     if (matchedBtn) {
-      setTimeout(() => matchedBtn.click(), 120);
-    } else {
+      setTimeout(() => matchedBtn.click(), 180);
+    } else if (targetEl) {
       window.location.hash = item.link;
     }
   }
@@ -644,8 +645,11 @@
       </div>
     `;
     el.addEventListener('click', (e) => {
-      if (moved) { e.preventDefault(); return; }
       e.preventDefault();
+      e.stopPropagation();
+      if (moved) return;
+      clearTimeout(splashTimer);
+      isDragging = false;
       close3D();
       navigateToSection(item);
     });
