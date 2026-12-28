@@ -547,7 +547,7 @@
     applyMood(moodIdx);
   });
 
-  // 7 PSO Career Hub Items
+  // 7 PSO Career Hub Items (match these links with your index.html section IDs)
   const items = [
     { badge: "ROADMAPS", title: "10th & Inter Roadmaps", desc: "Complete MPC, BiPC, CEC, MEC & HEC career paths.", metric: "Bilingual", accent: "#10B981", link: "#roadmaps" },
     { badge: "DEGREE & PG", title: "Degree & Higher Studies", desc: "B.Tech, B.Sc, B.Com & competitive exam pathways.", metric: "A-to-Z Guide", accent: "#38BDF8", link: "#roadmaps" },
@@ -583,7 +583,18 @@
     `;
     el.addEventListener('click', (e) => {
       if (moved) { e.preventDefault(); return; }
+      e.preventDefault();
       close3D();
+      if (item.link.startsWith('#')) {
+        const targetEl = document.querySelector(item.link);
+        if (targetEl) {
+          setTimeout(() => {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 150);
+        }
+      } else {
+        window.open(item.link, '_blank', 'noopener,noreferrer');
+      }
     });
     carousel.appendChild(el);
     return el;
