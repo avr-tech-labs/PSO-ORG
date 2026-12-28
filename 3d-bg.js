@@ -547,7 +547,7 @@
     applyMood(moodIdx);
   });
 
-  // 7 PSO Career Hub Items (match these links with your index.html section IDs)
+  // 7 PSO Career Hub Items
   const items = [
     { badge: "ROADMAPS", title: "10th & Inter Roadmaps", desc: "Complete MPC, BiPC, CEC, MEC & HEC career paths.", metric: "Bilingual", accent: "#10B981", link: "#roadmaps" },
     { badge: "DEGREE & PG", title: "Degree & Higher Studies", desc: "B.Tech, B.Sc, B.Com & competitive exam pathways.", metric: "A-to-Z Guide", accent: "#38BDF8", link: "#roadmaps" },
@@ -591,6 +591,8 @@
           setTimeout(() => {
             targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 150);
+        } else {
+          window.location.hash = item.link;
         }
       } else {
         window.open(item.link, '_blank', 'noopener,noreferrer');
@@ -657,7 +659,7 @@
   stage.addEventListener('pointerdown', (e) => { isDragging = true; moved = false; startY = e.clientY; });
   window.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
-    if (Math.abs(startY - e.clientY) > 6) moved = true;
+    if (Math.abs(startY - e.clientY) > 15) moved = true;
     target += (startY - e.clientY) * 0.006;
     startY = e.clientY;
   });
