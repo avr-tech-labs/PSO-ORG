@@ -475,6 +475,33 @@
   `;
   document.body.appendChild(overlay);
 
+  // Floating "3D" Toggle Button on Home Page (Home -> 3D)
+  const float3dBtn = document.createElement('button');
+  float3dBtn.id = 'psoFloat3dBtn';
+  float3dBtn.textContent = '3D';
+  float3dBtn.title = 'Open 3D View';
+  float3dBtn.style.cssText = `
+    position: fixed;
+    right: 16px;
+    bottom: 84px;
+    z-index: 9990;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(16, 185, 129, 0.7);
+    background: rgba(15, 23, 42, 0.92);
+    color: #10B981;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(16, 185, 129, 0.35);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  `;
+  float3dBtn.addEventListener('click', open3D);
+  document.body.appendChild(float3dBtn);
+
   // Live Ambient Starfield Background Canvas
   const bgCanvas = document.getElementById('p3dBgCanvas');
   const bgCtx = bgCanvas.getContext('2d');
@@ -547,20 +574,55 @@
     applyMood(moodIdx);
   });
 
-  // 7 PSO Career Hub Items
+  // 7 PSO Career Hub Items with keywords for automatic tab/button matching
   const items = [
-    { badge: "ROADMAPS", title: "10th & Inter Roadmaps", desc: "Complete MPC, BiPC, CEC, MEC & HEC career paths.", metric: "Bilingual", accent: "#10B981", link: "#roadmaps" },
-    { badge: "DEGREE & PG", title: "Degree & Higher Studies", desc: "B.Tech, B.Sc, B.Com & competitive exam pathways.", metric: "A-to-Z Guide", accent: "#38BDF8", link: "#roadmaps" },
-    { badge: "MATERIALS", title: "Study Materials Hub", desc: "Download PDFs, notes & model papers anytime.", metric: "Free PDFs", accent: "#A855F7", link: "#materials" },
-    { badge: "UPDATES", title: "Live Job & Exam Alerts", desc: "Firebase-powered real-time notifications & posts.", metric: "Live Feed", accent: "#F59E0B", link: "#updates" },
-    { badge: "TOOLS", title: "Student Calculators", desc: "Quick percentage, GPA & planning calculators.", metric: "Instant Tool", accent: "#00E1D9", link: "#calculators" },
-    { badge: "FOUNDER", title: "About PSO Org", desc: "Hon'ble Mr. K. Kullayappa's vision for students.", metric: "Community", accent: "#EC4899", link: "#about" },
-    { badge: "SUPPORT", title: "Contact & Guidance", desc: "Direct WhatsApp help & student inquiry portal.", metric: "24/7 Help", accent: "#F43F5E", link: "#contact" }
+    { badge: "ROADMAPS", title: "10th & Inter Roadmaps", desc: "Complete MPC, BiPC, CEC, MEC & HEC career paths.", metric: "Bilingual", accent: "#10B981", link: "#roadmaps", keys: ["roadmap", "career", "10th", "inter"] },
+    { badge: "DEGREE & PG", title: "Degree & Higher Studies", desc: "B.Tech, B.Sc, B.Com & competitive exam pathways.", metric: "A-to-Z Guide", accent: "#38BDF8", link: "#roadmaps", keys: ["degree", "roadmap", "pg", "b.tech"] },
+    { badge: "MATERIALS", title: "Study Materials Hub", desc: "Download PDFs, notes & model papers anytime.", metric: "Free PDFs", accent: "#A855F7", link: "#materials", keys: ["material", "study", "pdf", "notes"] },
+    { badge: "UPDATES", title: "Live Job & Exam Alerts", desc: "Firebase-powered real-time notifications & posts.", metric: "Live Feed", accent: "#F59E0B", link: "#updates", keys: ["update", "alert", "job", "exam", "news"] },
+    { badge: "TOOLS", title: "Student Calculators", desc: "Quick percentage, GPA & planning calculators.", metric: "Instant Tool", accent: "#00E1D9", link: "#calculators", keys: ["calc", "tool", "percentage", "gpa"] },
+    { badge: "FOUNDER", title: "About PSO Org", desc: "Hon'ble Mr. K. Kullayappa's vision for students.", metric: "Community", accent: "#EC4899", link: "#about", keys: ["about", "founder", "pso"] },
+    { badge: "SUPPORT", title: "Contact & Guidance", desc: "Direct WhatsApp help & student inquiry portal.", metric: "24/7 Help", accent: "#F43F5E", link: "#contact", keys: ["contact", "support", "help", "whatsapp"] }
   ];
 
   const carousel = document.getElementById('p3dCarousel');
   const stage = document.getElementById('p3dStage');
   let progress = 0, target = 0, isPaused = false, isDragging = false, moved = false, startY = 0, animId = null, lastIdx = -1;
+
+  function navigateToSection(item) {
+    if (!item.link.startsWith('#')) {
+      window.open(item.link, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    const keys = item.keys || [item.link.replace('#', '').toLowerCase()];
+
+    // 1. Direct section scroll attempt
+    const targetEl = document.querySelector(item.link);
+    if (targetEl) {
+      setTimeout(() => {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+      return;
+    }
+
+    // 2. Tab-based / SPA auto button matcher
+    const navCandidates = Array.from(document.querySelectorAll('a, button, [role="tab"], .nav-item, .tab-btn'));
+    const matchedBtn = navCandidates.find((el) => {
+      if (el.closest('#pso3dOverlay') || el.closest('#psoWelcomeSplash') || el === float3dBtn) return false;
+      const text = (el.textContent || '').toLowerCase();
+      const href = (el.getAttribute('href') || '').toLowerCase();
+      const dataTarget = (el.getAttribute('data-tab') || el.getAttribute('data-target') || el.getAttribute('data-section') || '').toLowerCase();
+      const onClickAttr = (el.getAttribute('onclick') || '').toLowerCase();
+      return keys.some((k) => href.includes(k) || dataTarget.includes(k) || onClickAttr.includes(k) || text.includes(k));
+    });
+
+    if (matchedBtn) {
+      setTimeout(() => matchedBtn.click(), 120);
+    } else {
+      window.location.hash = item.link;
+    }
+  }
 
   const cards = items.map((item, i) => {
     const el = document.createElement('a');
@@ -585,18 +647,7 @@
       if (moved) { e.preventDefault(); return; }
       e.preventDefault();
       close3D();
-      if (item.link.startsWith('#')) {
-        const targetEl = document.querySelector(item.link);
-        if (targetEl) {
-          setTimeout(() => {
-            targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 150);
-        } else {
-          window.location.hash = item.link;
-        }
-      } else {
-        window.open(item.link, '_blank', 'noopener,noreferrer');
-      }
+      navigateToSection(item);
     });
     carousel.appendChild(el);
     return el;
@@ -643,10 +694,21 @@
     animId = requestAnimationFrame(updateSpiral);
   }
 
-  function open3D() { overlay.classList.add('open'); if (!animId) updateSpiral(); }
-  function close3D() { overlay.classList.remove('open'); if (animId) { cancelAnimationFrame(animId); animId = null; } }
+  function open3D() {
+    overlay.classList.add('open');
+    float3dBtn.style.display = 'none';
+    if (!animId) updateSpiral();
+  }
+  function close3D() {
+    overlay.classList.remove('open');
+    float3dBtn.style.display = 'grid';
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  }
 
-  const finishSplash = () => { splash.classList.add('hide'); open3D(); };
+  const finishSplash = () => {
+    splash.classList.add('hide');
+    open3D();
+  };
   const splashTimer = setTimeout(finishSplash, 2000);
   document.getElementById('psoWsSkipBtn').addEventListener('click', () => {
     clearTimeout(splashTimer); finishSplash();
