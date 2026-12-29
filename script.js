@@ -891,3 +891,58 @@ document.addEventListener("DOMContentLoaded", () => {
     const materialForm = document.getElementById("materialForm");
     if (materialForm) materialForm.addEventListener("submit", addNewMaterial);
 });
+// =========================================================
+// LANGUAGE SWITCHER (ENGLISH / TELUGU)
+// =========================================================
+let currentLang = localStorage.getItem("pso_lang") || "te";
+
+const langMap = {
+    te: {
+        navHome: "🏠 Home",
+        navUpdates: "📢 Updates",
+        navRoadmap: "🛣️ Roadmap",
+        navGuidance: "🎯 Guidance",
+        navExams: "📝 Exams & Scholarships",
+        navMaterials: "📚 Materials & PYQs",
+        navQuiz: "🧩 Career Quiz",
+        navSkills: "💻 Additional Skills",
+        navCalc: "🧮 Calculators",
+        navResume: "📝 Resume",
+        btnToggle: "🌐 EN"
+    },
+    en: {
+        navHome: "🏠 Home",
+        navUpdates: "📢 Updates",
+        navRoadmap: "🛣️ Roadmap",
+        navGuidance: "🎯 Guidance",
+        navExams: "📝 Exams & Scholarships",
+        navMaterials: "📚 Materials & PYQs",
+        navQuiz: "🧩 Career Quiz",
+        navSkills: "💻 Skills Hub",
+        navCalc: "🧮 Calculators",
+        navResume: "📝 Resume",
+        btnToggle: "🌐 తె"
+    }
+};
+
+window.toggleLanguage = function() {
+    currentLang = currentLang === "te" ? "en" : "te";
+    localStorage.setItem("pso_lang", currentLang);
+    applyLanguage();
+};
+
+function applyLanguage() {
+    const t = langMap[currentLang];
+    const btn = document.getElementById("langToggle");
+    if (btn) btn.textContent = t.btnToggle;
+
+    const navLinks = document.querySelectorAll(".nav a");
+    const keys = ["navHome", "navUpdates", "navRoadmap", "navGuidance", "navExams", "navMaterials", "navQuiz", "navSkills", "navCalc", "navResume"];
+    keys.forEach((key, idx) => {
+        if (navLinks[idx] && t[key]) {
+            navLinks[idx].textContent = t[key];
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", applyLanguage);
