@@ -20,8 +20,8 @@
                 <p>Public Service Organization | Rural Youth, Career & Skill Development Hub</p>
             </div>
         </div>
-                
-        <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+         <button id="langToggle" class="theme-btn" onclick="toggleLanguage()" style="margin-right: 6px;">🌐 EN</button>
+         <button id="themeToggle" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
         
     </header>
 
@@ -807,6 +807,19 @@
     <a href="https://wa.me/919392962003?text=Hello%20PSO%20Team,%20I%20have%20a%20career%20guidance%20query." target="_blank" class="whatsapp-float">💬 Career Helpdesk</a>
 
     <script type="module" src="script.js"></script>
+    <!-- Hidden Google Translate Engine -->
+<div id="google_translate_element" style="display:none;"></div>
+<script type="text/javascript">
+function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+        pageLanguage: 'te',
+        includedLanguages: 'en,te',
+        autoDisplay: false
+    }, 'google_translate_element');
+}
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    
     
 </body>
 </html>
