@@ -891,3 +891,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const materialForm = document.getElementById("materialForm");
     if (materialForm) materialForm.addEventListener("submit", addNewMaterial);
 });
+// =========================================================
+// FULL WEBSITE LANGUAGE SWITCHER (PURE TELUGU <-> ENGLISH)
+// =========================================================
+let currentLang = localStorage.getItem("pso_lang") || "te";
+
+function setGoogleTranslateCookie(lang) {
+    const val = lang === "en" ? "/te/en" : "/te/te";
+    document.cookie = `googtrans=${val}; path=/`;
+    document.cookie = `googtrans=${val}; path=/; domain=${window.location.hostname}`;
+}
+
+window.toggleLanguage = function() {
+    currentLang = currentLang === "te" ? "en" : "te";
+    localStorage.setItem("pso_lang", currentLang);
+    setGoogleTranslateCookie(currentLang);
+    updateLangButton();
+
+    const gtSelect = document.querySelector(".goog-te-combo");
+    if (gtSelect) {
+        gtSelect.value = currentLang;
+        gtSelect.dispatchEvent(new Event("change"));
+    } else {
+        location.reload();
+    }
+};
+
+function updateLangButton() {
+    const btn = document.getElementById("langToggle");
+    if (btn) btn.textContent = currentLang === "en" ? "🌐 తె" : "🌐 EN";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    setGoogleTranslateCookie(currentLang);
+    updateLangButton();
+});
+
